@@ -117,20 +117,12 @@ function Assistant() {
 }
 
 function Home({ go }: { go: (v: View) => void }) {
-  const [img, setImg] = useState<string | null>(() => { try { return localStorage.getItem("photo"); } catch { return null; } });
-  useEffect(() => { if (img) return; const i = new Image(); i.onload = () => setImg("/me.jpg"); i.src = "/me.jpg"; }, [img]);
-  const pick = (f?: File) => {
-    if (!f) return; const r = new FileReader();
-    r.onload = () => { const u = String(r.result); setImg(u); try { localStorage.setItem("photo", u); } catch { /* too large to save */ } };
-    r.readAsDataURL(f);
-  };
   return (
     <motion.div className="home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}>
-      <motion.label className="card photo" style={img ? { background: `url(${img}) 38% 12%/cover` } : undefined} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1, duration: 0.7 }}>
-        <input type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
-        {!img && <><span className="initial">M</span><span className="addph">Click to add your photo</span></>}
+      <motion.div className="card photo" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1, duration: 0.7 }}>
+        <img className="portrait" src="/me.jpg" alt="Manoj P M" />
         <div className="badge"><i className="dot" />Open for Internships • CSE '28</div>
-      </motion.label>
+      </motion.div>
       <motion.div className="card caps" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2, duration: 0.7 }}>
         <small className="mono">CAPABILITIES / 02</small><span className="pill-s">Core areas</span><h2>Where I focus.</h2>
         <div className="cap"><i>◈</i><div><h3>Explainable AI & LLMs</h3><p>OCR-to-LLM pipelines that grade against rubrics and show their reasoning.</p></div></div>
