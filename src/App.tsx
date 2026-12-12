@@ -193,6 +193,7 @@ export default function App() {
   const [view, setView] = useState<View>("home");
   const [wp, setWp] = useState(0);
   const [menu, setMenu] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [settings, setSettings] = useState(false);
   const [custom, setCustom] = useState<string | null>(null);
   const now = useClock();
@@ -200,13 +201,13 @@ export default function App() {
   const enter = () => setEntered(true);
   const lock = () => { setEntered(false); setView("home"); setMenu(false); };
   const upload = (f?: File) => { if (!f) return; const r = new FileReader(); r.onload = () => setCustom(String(r.result)); r.readAsDataURL(f); };
-  const go = (v: View) => { setView(v); setMenu(false); };
+  const go = (v: View) => { setView(v); setMenu(false); setMobileNavOpen(false); };
   const nextWall = () => setWp((wp + 1) % walls.length);
   const logout = () => { setMenu(false); setView("home"); };
   const open = (u: string) => window.open(u, "_blank", "noreferrer");
 
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === "Enter") setEntered(true); if (e.key === "Escape") setView("home"); if (e.ctrlKey && e.metaKey && e.key.toLowerCase() === "q") { setView("home"); setEntered(false); } };
+    const k = (e: KeyboardEvent) => { if (e.key === "Enter") setEntered(true); if (e.key === "Escape") { setView("home"); setMobileNavOpen(false); } if (e.ctrlKey && e.metaKey && e.key.toLowerCase() === "q") { setView("home"); setEntered(false); } };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, []);
 
@@ -216,11 +217,16 @@ export default function App() {
     <div className="desk" style={{ background: custom ? `url(${custom}) center/cover` : walls[wp] }} onClick={() => menu && setMenu(false)}>
       <AnimatePresence>{!entered && <Splash onEnter={enter} />}</AnimatePresence>
 
-      <nav className="menubar">
+      <nav className={`menubar ${mobileNavOpen ? "mobile-open" : ""}`}>
         <div>
           <button className={`apple ${menu ? "open" : ""}`} aria-label="Apple menu" onClick={(e) => { e.stopPropagation(); setMenu(!menu); }}><Apple size={15} /></button>
           <b onClick={() => go("home")}>Portfolio</b>
-          {["resume", "about", "projects", "experience", "skills", "contact"].map((p) => <button key={p} onClick={() => go(p as Page)}>{cap(p)}</button>)}
+          <div className="nav-links" id="portfolio-navigation">
+            {["resume", "about", "projects", "experience", "skills", "contact"].map((p) => <button key={p} onClick={() => go(p as Page)}>{cap(p)}</button>)}
+          </div>
+          <button className="mobile-toggle" aria-label="Toggle navigation" aria-expanded={mobileNavOpen} aria-controls="portfolio-navigation" onClick={(e) => { e.stopPropagation(); setMobileNavOpen(!mobileNavOpen); }}>
+            <span /><span /><span />
+          </button>
         </div>
         <span>{now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).toUpperCase().replace(",", "")} {now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
         <AnimatePresence>{menu && (
