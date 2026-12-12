@@ -1,12 +1,12 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { AnimatePresence, MotionValue, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, MotionConfig, MotionValue, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { me, projects, skills, education, certs } from "./data";
 
 type Page = "about" | "projects" | "experience" | "skills" | "resume" | "contact";
 type View = "home" | Page;
 const pages: Page[] = ["about", "projects", "experience", "skills", "resume", "contact"];
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
-const ease = [0.76, 0, 0.24, 1] as const;
+const ease = [0.25, 0.8, 0.25, 1] as const;
 
 const walls = [
   "radial-gradient(900px 600px at 88% 70%, #f0802f 0%, transparent 60%), radial-gradient(700px 500px at 70% 20%, #7a3a1c 0%, transparent 65%), linear-gradient(100deg, #14171a 0%, #1b1b1d 38%, #3b2418 62%, #b8501f 88%, #e8832e 100%)",
@@ -30,6 +30,10 @@ function useClock() {
 }
 const t12 = (d: Date) => `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`;
 const dShort = (d: Date) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+function StatusTime() {
+  const now = useClock();
+  return <span>{now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).toUpperCase().replace(",", "")} {now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>;
+}
 
 const GH = "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z";
 
@@ -55,23 +59,23 @@ function Splash({ onEnter }: { onEnter: () => void }) {
   return (
     <motion.div className="splash" onClick={onEnter} onWheel={(e) => e.deltaY > 20 && onEnter()}
       onTouchStart={(e) => (y0.current = e.touches[0].clientY)} onTouchEnd={(e) => y0.current - e.changedTouches[0].clientY > 40 && onEnter()}
-      exit={{ y: "-100%" }} transition={{ duration: 0.95, ease }}>
+      exit={{ y: "-100%" }} transition={{ duration: 0.5, ease }}>
       <div className="grid" />
       <div className="s-top">
         <div className="logo"><span>M.</span><b>MANOJ P M <em>/</em> PORTFOLIO</b></div>
         <div className="mono"><i className="dot" /> OPEN TO BUILD</div>
       </div>
-      <motion.div className="s-time" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3, duration: 0.8 }}>
+      <motion.div className="s-time" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1, duration: 0.65, ease }}>
         <p className="mono">LOCAL TIME</p><h2>{t12(d)}</h2><p className="date">{dShort(d)}</p><hr /><p className="mono">INDIA STANDARD TIME</p>
       </motion.div>
       <div className="s-main">
         <p className="mono">AI ENGINEER <em>·</em> FULL STACK DEVELOPER</p>
-        <div className="mask"><motion.h1 initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ duration: 1, ease, delay: 0.15 }}>MANOJ'S</motion.h1></div>
-        <div className="mask"><motion.h1 className="lime" initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ duration: 1, ease, delay: 0.3 }}>PORTFOLIO.</motion.h1></div>
+        <div className="mask"><motion.h1 initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ duration: 0.7, ease, delay: 0.08 }}>MANOJ'S</motion.h1></div>
+        <div className="mask"><motion.h1 className="lime" initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ duration: 0.7, ease, delay: 0.18 }}>PORTFOLIO.</motion.h1></div>
         <p className="tag">{me.tagline}</p>
         <div className="chips">{["EXPLAINABLE AI", "LLM PIPELINES", "FULL STACK"].map((c) => <span key={c}>{c}</span>)}</div>
       </div>
-      <motion.button className="enter" whileHover={{ scale: 1.03 }} animate={{ boxShadow: ["0 0 0 0 #d8ff5e55", "0 0 0 12px #d8ff5e00"] }} transition={{ repeat: Infinity, duration: 1.8 }}>
+      <motion.button className="enter" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.45, ease }}>
         <span className="arrow">↑</span><span><b>Swipe up to enter</b><small>Or press Enter / click anywhere</small></span><em>ENTER ↗</em>
       </motion.button>
       <div className="s-bot mono"><span>PORTFOLIO / 2026</span><span>MADE TO BE EXPLORED</span></div>
@@ -92,22 +96,31 @@ function reply(q: string) {
 function Assistant() {
   const [msgs, setMsgs] = useState<{ r: "u" | "a"; t: string }[]>([{ r: "a", t: "Connected to Manoj's portfolio. Ask me about his projects, tech stack, education or how to reach him." }]);
   const [v, setV] = useState(""); const [busy, setBusy] = useState(false);
-  const end = useRef<HTMLDivElement>(null);
+  const messages = useRef<HTMLDivElement>(null);
+  const didMount = useRef(false);
   const ask = (q: string) => {
     if (!q.trim() || busy) return;
     setMsgs((m) => [...m, { r: "u", t: q }]); setV(""); setBusy(true);
     setTimeout(() => { setMsgs((m) => [...m, { r: "a", t: reply(q) }]); setBusy(false); }, 650);
   };
-  useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [msgs, busy]);
+  useEffect(() => {
+    if (!didMount.current) { didMount.current = true; return; }
+    const container = messages.current;
+    if (!container) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      container.scrollTop = container.scrollHeight;
+    } else {
+      container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+    }
+  }, [msgs, busy]);
   return (
     <div className="card chat">
       <header><span className="vb">M</span><b>Portfolio Assistant</b></header>
-      <div className="msgs">
-        {msgs.map((m, i) => <motion.p key={i} className={m.r} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>{m.t}</motion.p>)}
+      <div className="msgs" ref={messages}>
+        {msgs.map((m, i) => <motion.p key={i} className={m.r} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }}>{m.t}</motion.p>)}
         {busy && <p className="a typing"><i /><i /><i /></p>}
         {msgs.length === 1 && <div className="sugg"><small className="mono">SUGGESTED INQUIRIES:</small>
           {["What's his tech stack?", "Tell me about his projects.", "What is his education?", "How can I contact him?"].map((q) => <button key={q} onClick={() => ask(q)}>{q}</button>)}</div>}
-        <div ref={end} />
       </div>
       <form onSubmit={(e) => { e.preventDefault(); ask(v); }}>
         <input value={v} onChange={(e) => setV(e.target.value)} placeholder="Ask about Manoj..." /><button aria-label="Send">➤</button>
@@ -116,26 +129,46 @@ function Assistant() {
   );
 }
 
-function Home({ go }: { go: (v: View) => void }) {
+function Home({ go, mouseX }: { go: (v: View) => void; mouseX: MotionValue<number> }) {
   return (
-    <motion.div className="home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}>
-      <motion.div className="card photo" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1, duration: 0.7 }}>
-        <img className="portrait" src="/me.jpg" alt="Manoj P M" />
-        <div className="badge"><i className="dot" />Open for Internships • CSE '28</div>
-      </motion.div>
-      <motion.div className="card caps" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2, duration: 0.7 }}>
+    <motion.div className="home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.65, ease }}>
+      <div className="mobile-hero">
+        <motion.div className="card photo" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.06, duration: 0.7, ease }}>
+          <img className="portrait" src="/me.jpg" alt="Manoj P M" />
+          <div className="badge"><i className="dot" />Open for Internships • CSE '28</div>
+        </motion.div>
+        <div className="mobile-apps">
+          <div className="mobile-app">
+            <DockIcon mouseX={mouseX} label="Email" bg="#1a1a1d" onClick={() => (window.location.href = `mailto:${me.email}`)}><b style={{ color: "#ea4335", fontSize: 28 }}>M</b></DockIcon>
+            <span>Email</span>
+          </div>
+          <div className="mobile-app">
+            <DockIcon mouseX={mouseX} label="Projects" bg="#14121c" onClick={() => go("projects")}><Ico d={ICONS.projects} /></DockIcon>
+            <span>Projects</span>
+          </div>
+          <div className="mobile-app">
+            <DockIcon mouseX={mouseX} label="About this Mac" bg="#f6f6f2" onClick={() => go("about")}><Apple size={28} fill="#ff2d55" /></DockIcon>
+            <span>About</span>
+          </div>
+          <div className="mobile-app">
+            <DockIcon mouseX={mouseX} label="Resume" bg="#f4f4ef" onClick={() => go("resume")}><span style={{ color: "#111" }}>▤</span></DockIcon>
+            <span>Resume</span>
+          </div>
+        </div>
+      </div>
+      <motion.div className="card caps" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.16, duration: 0.7, ease }}>
         <small className="mono">CAPABILITIES / 02</small><span className="pill-s">Core areas</span><h2>Where I focus.</h2>
         <div className="cap"><i>◈</i><div><h3>Explainable AI & LLMs</h3><p>OCR-to-LLM pipelines that grade against rubrics and show their reasoning.</p></div></div>
         <div className="cap"><i>⎇</i><div><h3>Full Stack Engineering</h3><p>React, TypeScript, FastAPI and Node apps backed by MongoDB, SQLite and MySQL.</p></div></div>
       </motion.div>
-      <motion.div className="chatwrap" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3, duration: 0.7 }}><Assistant /></motion.div>
-      <motion.div className="card profile" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.4, duration: 0.7 }}>
+      <motion.div className="card profile" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.26, duration: 0.7, ease }}>
         <small className="mono">PROFILE / 01</small><span className="pill-s">CSE '28</span><h2>Built around people.</h2>
         <p>I'm <b>Manoj P M</b>, an AI and full-stack developer based in Mysuru, Karnataka. I build <em className="hl">explainable AI</em> systems, LLM pipelines and dependable web apps.</p>
         <p>Studying CSE (AI) at MIT Mysore, with projects spanning handwritten script grading, institutional analytics and machine learning.</p>
         <div className="stats"><div><b>3</b>Engineering projects</div><div><b>10</b>Verified certifications</div><div><b>2028</b>Graduating</div></div>
       </motion.div>
-      <motion.div className="card now" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5, duration: 0.7 }}>
+      <motion.div className="chatwrap" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.36, duration: 0.7, ease }}><Assistant /></motion.div>
+      <motion.div className="card now" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.46, duration: 0.7, ease }}>
         <div className="disc"><span>M</span></div>
         <div><small className="mono">NOW BUILDING</small><h3>Smart Evaluation System</h3><p>OCR + LLM grading for handwritten scripts</p>
           <button className="lbtn" onClick={() => go("projects")}>See projects ↗</button></div>
@@ -157,7 +190,7 @@ function PageBody({ page }: { page: Page }) {
       {page === "about" && <div className="two"><div><p className="body">{me.summary}</p><p className="muted">{me.city}</p></div>
         <div className="stats big"><div><b>3</b>Projects</div><div><b>10</b>Certifications</div><div><b>2028</b>Graduating</div></div></div>}
       {page === "projects" && <div className="plist">{projects.map((p, i) => (
-        <motion.article key={p.title} className="proj" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.1 }}>
+        <motion.article key={p.title} className="proj" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.1, duration: 0.7, ease }}>
           <h3>{p.title}</h3><p className="mono lime-t">{p.stack}</p><p>{p.text}</p>{p.link && <a className="lbtn" href={p.link} target="_blank" rel="noreferrer">View on GitHub ↗</a>}
         </motion.article>))}</div>}
       {page === "experience" && <div className="two"><article className="proj"><h3>{education.school}</h3><p className="mono lime-t">{education.years}</p><p>{education.degree}</p><p className="muted">{education.coursework}</p></article>
@@ -180,9 +213,10 @@ function PageBody({ page }: { page: Page }) {
 function DockIcon({ mouseX, label, onClick, children, bg }: { mouseX: MotionValue<number>; label: string; onClick: () => void; children: React.ReactNode; bg: string }) {
   const ref = useRef<HTMLButtonElement>(null);
   const dist = useTransform(mouseX, (x) => { const b = ref.current?.getBoundingClientRect(); return b ? x - b.x - b.width / 2 : 999; });
-  const size = useSpring(useTransform(dist, [-130, 0, 130], [54, 84, 54]), { stiffness: 320, damping: 24, mass: 0.4 });
+  const scale = useSpring(useTransform(dist, [-130, 0, 130], [1, 1.56, 1]), { stiffness: 260, damping: 30, mass: 0.65 });
+  const reduceMotion = useReducedMotion();
   return (
-    <motion.button ref={ref} className="dicon" style={{ width: size, height: size, background: bg }} onClick={onClick} whileTap={{ scale: 0.9 }} aria-label={label}>
+    <motion.button ref={ref} className="dicon" style={{ width: 54, height: 54, scale: reduceMotion ? 1 : scale, transformOrigin: "bottom center", background: bg }} onClick={onClick} whileTap={{ scale: 0.92 }} transition={{ duration: 0.45, ease }} aria-label={label}>
       {children}<i className="tip">{label}</i>
     </motion.button>
   );
@@ -196,7 +230,6 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [settings, setSettings] = useState(false);
   const [custom, setCustom] = useState<string | null>(null);
-  const now = useClock();
   const mouseX = useMotionValue(Infinity);
   const enter = () => setEntered(true);
   const lock = () => { setEntered(false); setView("home"); setMenu(false); };
@@ -207,6 +240,11 @@ export default function App() {
   const open = (u: string) => window.open(u, "_blank", "noreferrer");
 
   useEffect(() => {
+    window.history.scrollRestoration = "manual";
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, []);
+
+  useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "Enter") setEntered(true); if (e.key === "Escape") { setView("home"); setMobileNavOpen(false); } if (e.ctrlKey && e.metaKey && e.key.toLowerCase() === "q") { setView("home"); setEntered(false); } };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, []);
@@ -214,6 +252,7 @@ export default function App() {
   const Pill = ({ p }: { p: Page }) => <button className={`pillnav ${view === p ? "on" : ""}`} onClick={() => go(p)}><Ico d={ICONS[p]} />{cap(p)}</button>;
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="desk" style={{ background: custom ? `url(${custom}) center/cover` : walls[wp] }} onClick={() => menu && setMenu(false)}>
       <AnimatePresence>{!entered && <Splash onEnter={enter} />}</AnimatePresence>
 
@@ -222,15 +261,16 @@ export default function App() {
           <button className={`apple ${menu ? "open" : ""}`} aria-label="Apple menu" onClick={(e) => { e.stopPropagation(); setMenu(!menu); }}><Apple size={15} /></button>
           <b onClick={() => go("home")}>Portfolio</b>
           <div className="nav-links" id="portfolio-navigation">
-            {["resume", "about", "projects", "experience", "skills", "contact"].map((p) => <button key={p} onClick={() => go(p as Page)}>{cap(p)}</button>)}
+            <button onClick={() => go("home")}><span className="mobile-nav-icon">⌂</span>Home</button>
+            {["resume", "about", "projects", "experience", "skills", "contact"].map((p) => <button key={p} onClick={() => go(p as Page)}><span className="mobile-nav-icon"><Ico d={ICONS[p as Page]} /></span>{cap(p)}</button>)}
           </div>
-          <button className="mobile-toggle" aria-label="Toggle navigation" aria-expanded={mobileNavOpen} aria-controls="portfolio-navigation" onClick={(e) => { e.stopPropagation(); setMobileNavOpen(!mobileNavOpen); }}>
+          <button className="mobile-toggle" aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileNavOpen} aria-controls="portfolio-navigation" onClick={(e) => { e.stopPropagation(); setMobileNavOpen(!mobileNavOpen); }}>
             <span /><span /><span />
           </button>
         </div>
-        <span>{now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).toUpperCase().replace(",", "")} {now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
+        <StatusTime />
         <AnimatePresence>{menu && (
-          <motion.div className="dropdown" initial={{ opacity: 0, scale: 0.96, y: -4 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onClick={(e) => e.stopPropagation()}>
+          <motion.div className="dropdown" initial={{ opacity: 0, scale: 0.96, y: -4 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.48, ease }} onClick={(e) => e.stopPropagation()}>
             <button onClick={() => go("about")}>About This Mac</button><hr />
             <button onClick={() => { setSettings(true); setMenu(false); }}>System Settings...</button>
             <button onClick={() => go("projects")}>App Store...</button><hr />
@@ -240,28 +280,28 @@ export default function App() {
           </motion.div>)}</AnimatePresence>
       </nav>
 
-      {entered && view === "home" && <Home go={go} />}
+      {entered && view === "home" && <Home go={go} mouseX={mouseX} />}
       <AnimatePresence>
         {entered && view !== "home" && (
-          <motion.div className="panel" initial={{ opacity: 0, scale: 0.94, y: 50 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 40 }} transition={{ type: "spring", stiffness: 260, damping: 30 }}>
+          <motion.div className="panel" initial={{ opacity: 0, scale: 0.98, y: 18 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.99, y: 10 }} transition={{ duration: 0.5, ease }}>
             <div className="ptabs">
               <button className="pillnav" onClick={() => go("home")}>Home</button>
               {pages.map((p) => <Pill key={p} p={p} />)}
             </div>
             <div className="pscroll"><AnimatePresence mode="wait">
-              <motion.div key={view} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}>
+              <motion.div key={view} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.45, ease }}>
                 <PageBody page={view as Page} /></motion.div></AnimatePresence></div>
           </motion.div>)}
       </AnimatePresence>
 
       <AnimatePresence>{settings && (
-        <motion.div className="settings" initial={{ opacity: 0, scale: 0.94, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}>
+        <motion.div className="settings" initial={{ opacity: 0, scale: 0.98, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.99 }} transition={{ duration: 0.5, ease }}>
           <p className="mono">DESKTOP / APPEARANCE</p><h3>Choose Wallpaper</h3>
           <div className="swatches">{walls.map((w, i) => <button key={i} aria-label={`Wallpaper ${i + 1}`} className={!custom && wp === i ? "on" : ""} style={{ background: w }} onClick={() => { setCustom(null); setWp(i); }} />)}</div>
           <div className="row"><label className="ghost">Upload<input type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files?.[0])} /></label><button className="solid" onClick={() => setSettings(false)}>Done</button></div>
         </motion.div>)}</AnimatePresence>
 
-      <motion.div className="bottom" initial={{ y: 140 }} animate={{ y: entered ? 0 : 140 }} transition={{ delay: 0.6, type: "spring", stiffness: 170, damping: 20 }}>
+      <motion.div className="bottom" initial={{ y: 140 }} animate={{ y: entered ? 0 : 140 }} transition={{ delay: 0.1, duration: 0.5, ease }}>
         <div className="side">{(["about", "projects", "skills"] as Page[]).map((p) => <Pill key={p} p={p} />)}</div>
         <div className="dock" onMouseMove={(e) => mouseX.set(e.clientX)} onMouseLeave={() => mouseX.set(Infinity)}>
           <DockIcon mouseX={mouseX} label="GitHub" bg="#14121c" onClick={() => open(me.github)}><svg viewBox="0 0 16 16" width="58%" fill="#a78bfa"><path d={GH} /></svg></DockIcon>
@@ -276,5 +316,6 @@ export default function App() {
         <div className="side">{(["experience", "resume", "contact"] as Page[]).map((p) => <Pill key={p} p={p} />)}</div>
       </motion.div>
     </div>
+    </MotionConfig>
   );
 }
