@@ -131,6 +131,7 @@ button:active:not(:disabled), a:active { opacity: .82; }
 .side { display: flex; gap: 12px; margin-bottom: 8px; } .side .pillnav { display: flex; align-items: center; padding: 16px 24px; border-radius: 18px; }
 .dock { display: flex; align-items: flex-end; gap: 10px; padding: 9px 14px; border-radius: 26px; background: rgba(30,28,30,.6); backdrop-filter: blur(26px); border: 1px solid rgba(255,255,255,.14); transform: translateZ(0); will-change: transform; }
 .dicon { position: relative; display: grid; place-items: center; border-radius: 22%; box-shadow: 0 8px 22px rgba(0,0,0,.4); font-size: 28px; color: #fff; will-change: transform; }
+.dicon[aria-label="Threads"] { border: 1px solid rgba(255,255,255,.22); }
 .tip { position: absolute; bottom: calc(100% + 12px); padding: 5px 11px; border-radius: 7px; background: rgba(18,18,20,.95); font-size: 12px; font-style: normal; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .45s var(--motion-ease); font-family: "Inter"; font-weight: 500; } .dicon:hover .tip { opacity: 1; }
 
 @media (max-width: 1100px) { .s-time { display: none; } .s-main { left: 8%; } .side .pillnav { padding: 12px 14px; font-size: 13px; } .home { grid-template-columns: 1fr 1fr; left: 5vw; right: 5vw; } .chatwrap { grid-column: 1 / span 2; grid-row: auto; } .profile { grid-column: 1 / span 2; grid-row: auto; } .now { grid-column: 1 / span 2; } }
@@ -318,7 +319,8 @@ button:active:not(:disabled), a:active { opacity: .82; }
   .bottom.dock-obscured { opacity: 0; visibility: hidden; pointer-events: none; }
   .bottom:not(.dock-obscured) { visibility: visible; transition-delay: 0s; }
   .side { display: none; }
-  .dock { max-width: 100%; gap: 4px; padding: 6px; }
+  .dock { max-width: calc(100vw - 24px); gap: 4px; padding: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+  .dock::-webkit-scrollbar { display: none; }
   .dicon { flex: 0 0 32px; width: 32px !important; height: 32px !important; border-radius: 9px; font-size: 19px; }
   .tip { display: none; }
   .settings { width: min(420px, calc(100vw - 24px)); padding: 20px; }

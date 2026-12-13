@@ -494,15 +494,18 @@ function PageBody({ page }: { page: Page }) {
   );
 }
 
-function DockIcon({ mouseX, label, onClick, children, bg }: { mouseX: MotionValue<number>; label: string; onClick: () => void; children: React.ReactNode; bg: string }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const dist = useTransform(mouseX, (x) => { const b = ref.current?.getBoundingClientRect(); return b ? x - b.x - b.width / 2 : 999; });
+function DockIcon({ mouseX, label, onClick, href, children, bg }: { mouseX: MotionValue<number>; label: string; onClick?: () => void; href?: string; children: React.ReactNode; bg: string }) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const anchorRef = useRef<HTMLAnchorElement>(null);
+  const dist = useTransform(mouseX, (x) => { const b = (buttonRef.current || anchorRef.current)?.getBoundingClientRect(); return b ? x - b.x - b.width / 2 : 999; });
   const scale = useSpring(useTransform(dist, [-130, 0, 130], [1, 1.56, 1]), { stiffness: 260, damping: 30, mass: 0.65 });
   const reduceMotion = useReducedMotion();
+  const props = { className: "dicon", style: { width: 54, height: 54, scale: reduceMotion ? 1 : scale, transformOrigin: "bottom center" as const, background: bg }, whileTap: { scale: 0.92 }, transition: { duration: 0.45, ease }, "aria-label": label };
+  const content = <>{children}<i className="tip">{label}</i></>;
   return (
-    <motion.button ref={ref} className="dicon" style={{ width: 54, height: 54, scale: reduceMotion ? 1 : scale, transformOrigin: "bottom center", background: bg }} onClick={onClick} whileTap={{ scale: 0.92 }} transition={{ duration: 0.45, ease }} aria-label={label}>
-      {children}<i className="tip">{label}</i>
-    </motion.button>
+    href
+      ? <motion.a ref={anchorRef} {...props} href={href} target="_blank" rel="noopener noreferrer">{content}</motion.a>
+      : <motion.button ref={buttonRef} {...props} onClick={onClick}>{content}</motion.button>
   );
 }
 
@@ -686,6 +689,15 @@ export default function App() {
             <svg viewBox="0 0 24 24" width="52%" height="52%"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff8aa1" /><stop offset="1" stopColor="#ff2d55" /></linearGradient></defs><path d={APPLE} fill="url(#ag)" /></svg></DockIcon>
           <DockIcon mouseX={mouseX} label="Wallpaper" bg="linear-gradient(145deg,#1d2b64,#0d1033)" onClick={() => setSettings(true)}><span>▣</span></DockIcon>
           <DockIcon mouseX={mouseX} label="Trail Rider" bg="linear-gradient(145deg,#d8ff5e,#76a63a)" onClick={() => setArcade(true)}><span style={{ color: "#111", fontSize: 24 }}>🚲</span></DockIcon>
+          <DockIcon mouseX={mouseX} label="Instagram" href="https://www.instagram.com/manoj.55x/" bg="linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888)">
+            <svg viewBox="0 0 24 24" width="62%" height="62%" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="white" stroke="none" /></svg>
+          </DockIcon>
+          <DockIcon mouseX={mouseX} label="X" href="https://x.com/knownasyuva55" bg="linear-gradient(145deg, #141414, #000000)">
+            <svg viewBox="0 0 24 24" width="60%" height="60%" fill="white" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.843h-7.406l-5.8-7.584-6.64 7.584H.473l8.6-9.83L0 1.153h7.594l5.243 6.932zm-1.29 19.49h2.039L6.486 3.24H4.298z" /></svg>
+          </DockIcon>
+          <DockIcon mouseX={mouseX} label="Threads" href="https://www.threads.com/@manoj.55x" bg="#101010">
+            <svg viewBox="0 0 24 24" width="66%" height="66%" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16.9 8.3c-.6-2.7-2.4-4.4-5-4.4-3.2 0-5.4 2.5-5.4 6.3 0 4 2.2 6.8 5.8 6.8 2.4 0 4.2-1.2 4.7-3.3.3-1.4-.4-2.3-1.6-2.3-1 0-1.7.7-2 2-.3 1.2-.9 1.8-2 1.8-1.5 0-2.3-1.4-2.3-3.8 0-2.3.8-3.6 2.2-3.6 1.2 0 1.9.9 2.1 2.6.2 1.6.1 3.7-.5 5.8-.5 1.8-1.3 3.1-2.5 4" /><path d="M15.5 10.1c2.4.5 3.7 2 3.7 4.2 0 2.5-1.7 4.2-4.5 4.2h-.8" /></svg>
+          </DockIcon>
         </div>
         <div className="side">{(["experience", "resume", "contact"] as Page[]).map((p) => <Pill key={p} p={p} />)}</div>
       </motion.div>
