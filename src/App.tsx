@@ -19,15 +19,15 @@ const wallpaperLibrary = [
   { name: "Amber Dusk", css: walls[0] },
   { name: "Teal Lagoon", css: walls[1] },
   { name: "Plum Night", css: walls[2] },
-  { name: "Alpine Lake", image: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=600&q=72" },
-  { name: "Forest Trail", image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=600&q=72" },
-  { name: "Coastal Blue", image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=72" },
-  { name: "Mountain Air", image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=72" },
-  { name: "Desert Gold", image: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=600&q=72" },
-  { name: "Cherry Bloom", image: "https://images.unsplash.com/photo-1522748906645-95d8adfd52c7?auto=format&fit=crop&w=600&q=72" },
-  { name: "City Glow", image: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=600&q=72" },
-  { name: "Aurora Sky", image: "https://images.unsplash.com/photo-1483347756197-71ef80e95f73?auto=format&fit=crop&w=600&q=72" },
-  { name: "Cloud Coast", image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=600&q=72" },
+  { name: "Alpine Lake", image: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=3840&q=85", thumbnail: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=400&q=75" },
+  { name: "Forest Trail", image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=3840&q=85", thumbnail: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=400&q=75" },
+  { name: "Coastal Blue", image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=3840&q=85", thumbnail: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=75" },
+  { name: "Mountain Air", image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=3840&q=85", thumbnail: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=400&q=75" },
+  { name: "Desert Gold", image: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=3840&q=85", thumbnail: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=400&q=75" },
+  { name: "Cherry Bloom", image: "https://images.unsplash.com/photo-1522748906645-95d8adfd52c7?auto=format&fit=crop&w=3840&q=85", thumbnail: "https://images.unsplash.com/photo-1522748906645-95d8adfd52c7?auto=format&fit=crop&w=400&q=75" },
+  { name: "City Glow", image: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=3840&q=85", thumbnail: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=400&q=75" },
+  { name: "Aurora Sky", image: "https://images.unsplash.com/photo-1483347756197-71ef80e95f73?auto=format&fit=crop&w=3840&q=85", thumbnail: "https://images.unsplash.com/photo-1483347756197-71ef80e95f73?auto=format&fit=crop&w=400&q=75" },
+  { name: "Cloud Coast", image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=3840&q=85", thumbnail: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=400&q=75" },
 ];
 
 const meta: Record<Page, { eyebrow: string; title: string; sub: string }> = {
@@ -192,7 +192,7 @@ function TrailRider({ onClose }: { onClose: () => void }) {
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -495,6 +495,11 @@ export default function App() {
   };
   const logout = () => { setMenu(false); setView("home"); };
   const open = (u: string) => window.open(u, "_blank", "noreferrer");
+  const activeWallpaper = wallpaperLibrary[wp];
+  const activeWallpaperImage = custom || activeWallpaper?.image;
+  const activeWallpaperSrcSet = !custom && activeWallpaper?.image
+    ? `${activeWallpaper.image.replace("w=3840", "w=2560")} 2560w, ${activeWallpaper.image} 3840w`
+    : undefined;
 
   useEffect(() => {
     window.history.scrollRestoration = "manual";
@@ -546,12 +551,15 @@ export default function App() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.65, ease }}
-          style={{ background: custom
-            ? `linear-gradient(rgba(5,7,8,.12), rgba(5,7,8,.12)), url("${custom}") center/cover no-repeat`
-            : wallpaperLibrary[wp]?.image
-              ? `linear-gradient(rgba(5,7,8,.12), rgba(5,7,8,.12)), url("${wallpaperLibrary[wp].image}") center/cover no-repeat`
-              : wallpaperLibrary[wp]?.css || walls[0] }}
-        />
+          style={{ background: !custom && !activeWallpaper?.image ? activeWallpaper?.css || walls[0] : undefined }}
+        >
+          {activeWallpaperImage && (
+            <>
+              <img className="wallpaper-image" src={activeWallpaperImage} srcSet={activeWallpaperSrcSet} sizes="100vw" alt="" decoding="async" />
+              <div className="wallpaper-tint" />
+            </>
+          )}
+        </motion.div>
       </AnimatePresence>
       <AnimatePresence>{!entered && <Splash onEnter={enter} />}</AnimatePresence>
 
@@ -604,7 +612,7 @@ export default function App() {
                 aria-label={wallpaper.name}
                 title={wallpaper.name}
                 className={!custom && wp === i ? "on" : ""}
-                style={{ background: wallpaper.image ? `url("${wallpaper.image}") center/cover no-repeat` : wallpaper.css }}
+                style={{ background: wallpaper.thumbnail ? `url("${wallpaper.thumbnail}") center/cover no-repeat` : wallpaper.css }}
                 onClick={() => selectWallpaper(i)}
               />
             ))}</div>
