@@ -306,10 +306,18 @@ function TrailRider({ onClose }: { onClose: () => void }) {
   );
 }
 
+function formatPlayerTime(seconds: number) {
+  const totalSeconds = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+  return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, "0")}`;
+}
+
 function Home({ go, mouseX }: { go: (v: View) => void; mouseX: MotionValue<number> }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playerError, setPlayerError] = useState<string | null>(null);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const progress = duration > 0 ? Math.min((currentTime / duration) * 100, 100) : 0;
 
   useEffect(() => () => audioRef.current?.pause(), []);
 
@@ -331,6 +339,7 @@ function Home({ go, mouseX }: { go: (v: View) => void; mouseX: MotionValue<numbe
     const audio = audioRef.current;
     if (audio) {
       audio.currentTime = 0;
+      setCurrentTime(0);
       setPlayerError(null);
     }
   };
@@ -380,7 +389,17 @@ function Home({ go, mouseX }: { go: (v: View) => void; mouseX: MotionValue<numbe
           preload="metadata"
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
-          onError={() => { setIsPlaying(false); setPlayerError("Audio could not be loaded."); }}
+          onLoadedMetadata={(event) => {
+            const trackDuration = event.currentTarget.duration;
+            setDuration(Number.isFinite(trackDuration) ? trackDuration : 0);
+          }}
+          onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+          onError={() => {
+            setIsPlaying(false);
+            setCurrentTime(0);
+            setDuration(0);
+            setPlayerError("Audio could not be loaded.");
+          }}
         />
         <div className="vinyl-player" aria-label="JD Intro vinyl">
           <div className="disc"><span>JD</span></div>
@@ -391,9 +410,37 @@ function Home({ go, mouseX }: { go: (v: View) => void; mouseX: MotionValue<numbe
           </div>
         </div>
         <div className="player-info">
-          <small className="mono">NOW PLAYING</small>
-          <h3>JD Intro</h3>
-          <p>Background Score</p>
+          <div className="player-meta">
+            <div>
+              <small className="mono">NOW PLAYING</small>
+              <h3>JD Intro</h3>
+              <p>Background Score</p>
+            </div>
+            <span className="player-badge">MUSIC</span>
+          </div>
+          <div className="player-timeline">
+            <time>{formatPlayerTime(currentTime)}</time>
+            <div className="player-seek-wrap">
+              <div className="player-seek-track" aria-hidden="true">
+                <span style={{ width: `${progress}%` }} />
+              </div>
+              <input
+                type="range"
+                min="0"
+                max={duration}
+                step="0.1"
+                value={duration > 0 ? Math.min(currentTime, duration) : 0}
+                disabled={duration <= 0}
+                aria-label="Seek JD Intro"
+                onChange={(event) => {
+                  const nextTime = Number(event.currentTarget.value);
+                  if (audioRef.current) audioRef.current.currentTime = nextTime;
+                  setCurrentTime(nextTime);
+                }}
+              />
+            </div>
+            <time>{formatPlayerTime(duration)}</time>
+          </div>
           <div className="player-controls" aria-label="Audio controls">
             <button type="button" aria-label="Previous: restart track" onClick={restartPlayback}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14l-11-7z" /></svg>
