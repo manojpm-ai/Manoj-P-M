@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://manojpm.in/sitemap.xml
