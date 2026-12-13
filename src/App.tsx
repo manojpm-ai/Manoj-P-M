@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, MotionValue, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { me, projects, skills, education, certs } from "./data";
+import ParticleAvatar from "./components/ParticleAvatar";
 
 type Page = "about" | "projects" | "experience" | "skills" | "resume" | "contact";
 type View = "home" | Page;
@@ -12,6 +13,21 @@ const walls = [
   "radial-gradient(900px 600px at 88% 70%, #f0802f 0%, transparent 60%), radial-gradient(700px 500px at 70% 20%, #7a3a1c 0%, transparent 65%), linear-gradient(100deg, #14171a 0%, #1b1b1d 38%, #3b2418 62%, #b8501f 88%, #e8832e 100%)",
   "radial-gradient(900px 600px at 85% 75%, #1fb6a6 0%, transparent 60%), radial-gradient(700px 500px at 65% 15%, #1d4c6b 0%, transparent 65%), linear-gradient(100deg, #0c1214 0%, #111a1c 40%, #123a46 70%, #1d8a88 100%)",
   "radial-gradient(900px 600px at 85% 75%, #d94a8c 0%, transparent 60%), radial-gradient(700px 500px at 65% 15%, #4a2a8f 0%, transparent 65%), linear-gradient(100deg, #0f0c14 0%, #181321 40%, #3a2161 70%, #a8326e 100%)",
+];
+
+const wallpaperLibrary = [
+  { name: "Amber Dusk", css: walls[0] },
+  { name: "Teal Lagoon", css: walls[1] },
+  { name: "Plum Night", css: walls[2] },
+  { name: "Alpine Lake", image: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=600&q=72" },
+  { name: "Forest Trail", image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=600&q=72" },
+  { name: "Coastal Blue", image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=72" },
+  { name: "Mountain Air", image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=72" },
+  { name: "Desert Gold", image: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=600&q=72" },
+  { name: "Cherry Bloom", image: "https://images.unsplash.com/photo-1522748906645-95d8adfd52c7?auto=format&fit=crop&w=600&q=72" },
+  { name: "City Glow", image: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=600&q=72" },
+  { name: "Aurora Sky", image: "https://images.unsplash.com/photo-1483347756197-71ef80e95f73?auto=format&fit=crop&w=600&q=72" },
+  { name: "Cloud Coast", image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=600&q=72" },
 ];
 
 const meta: Record<Page, { eyebrow: string; title: string; sub: string }> = {
@@ -94,10 +110,12 @@ function reply(q: string) {
 }
 
 function Assistant() {
-  const [msgs, setMsgs] = useState<{ r: "u" | "a"; t: string }[]>([{ r: "a", t: "Connected to Manoj's portfolio. Ask me about his projects, tech stack, education or how to reach him." }]);
+  const greeting = "Connected to Manoj's portfolio — ask me about his projects, technical stack, experience, or education.";
+  const [msgs, setMsgs] = useState<{ r: "u" | "a"; t: string }[]>([{ r: "a", t: greeting }]);
   const [v, setV] = useState(""); const [busy, setBusy] = useState(false);
   const messages = useRef<HTMLDivElement>(null);
   const didMount = useRef(false);
+  const reset = () => { setMsgs([{ r: "a", t: greeting }]); setV(""); setBusy(false); };
   const ask = (q: string) => {
     if (!q.trim() || busy) return;
     setMsgs((m) => [...m, { r: "u", t: q }]); setV(""); setBusy(true);
@@ -115,7 +133,7 @@ function Assistant() {
   }, [msgs, busy]);
   return (
     <div className="card chat">
-      <header><span className="vb">M</span><b>Portfolio Assistant</b></header>
+      <header><span className="vb">M</span><b>Portfolio Assistant</b><button className="chat-reset" aria-label="Reset conversation" onClick={reset}>↻</button></header>
       <div className="msgs" ref={messages}>
         {msgs.map((m, i) => <motion.p key={i} className={m.r} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }}>{m.t}</motion.p>)}
         {busy && <p className="a typing"><i /><i /><i /></p>}
@@ -129,12 +147,199 @@ function Assistant() {
   );
 }
 
+function TrailRider({ onClose }: { onClose: () => void }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const frameRef = useRef<number>(0);
+  const lastRef = useRef<number>(0);
+  const [running, setRunning] = useState(false);
+  const [gameOver, setGameOver] = useState(false);
+  const [distance, setDistance] = useState(0);
+  const [best, setBest] = useState(() => Number(localStorage.getItem("trail-rider-best") || 0));
+  const stateRef = useRef({ y: 0, vy: 0, ground: 0, x: 64, distance: 0, speed: 150, barriers: [] as number[], crashed: false });
+
+  const start = () => {
+    const canvas = canvasRef.current;
+    const ground = canvas ? canvas.clientHeight * 0.78 : 0;
+    stateRef.current = { y: ground, vy: 0, ground, x: canvas ? canvas.clientWidth * 0.18 : 64, distance: 0, speed: 150, barriers: [700], crashed: false };
+    setDistance(0);
+    setGameOver(false);
+    setRunning(true);
+  };
+
+  const jump = () => {
+    if (!running) {
+      start();
+      return;
+    }
+    const s = stateRef.current;
+    if (Math.abs(s.y - s.ground) < 5) s.vy = -430;
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); jump(); }
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const s = stateRef.current;
+      s.ground = rect.height * 0.78;
+      s.x = rect.width * 0.18;
+      if (!running) s.y = s.ground;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const draw = (now: number) => {
+      const rect = canvas.getBoundingClientRect();
+      const rawDt = lastRef.current ? (now - lastRef.current) / 1000 : 0;
+      const dt = Math.min(rawDt, 1 / 30);
+      lastRef.current = now;
+      const s = stateRef.current;
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.fillStyle = "#F2EFE4";
+      ctx.fillRect(0, 0, rect.width, rect.height);
+
+      ctx.fillStyle = "#DDD6C1";
+      ctx.fillRect(0, s.ground + 18, rect.width, rect.height - s.ground);
+      ctx.strokeStyle = "#BBB49E";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, s.ground + 18);
+      ctx.lineTo(rect.width, s.ground + 18);
+      ctx.stroke();
+
+      if (running && !s.crashed) {
+        s.distance += s.speed * dt * 0.1;
+        s.speed = 150 + Math.min(190, s.distance * 0.18);
+        s.vy += 980 * dt;
+        s.y += s.vy * dt;
+        if (s.y > s.ground) { s.y = s.ground; s.vy = 0; }
+        s.barriers = s.barriers.map((b) => b - s.speed * dt);
+        if (s.barriers[0] < -40) s.barriers = [rect.width + 180 + Math.random() * 260];
+        for (const b of s.barriers) {
+          const riderLeft = s.x - 18, riderRight = s.x + 18;
+          if (b - 10 < riderRight && b + 10 > riderLeft && s.ground - s.y < 24) {
+            s.crashed = true;
+            setRunning(false);
+            setGameOver(true);
+            const meters = Math.floor(s.distance);
+            setDistance(meters);
+            if (meters > best) { setBest(meters); localStorage.setItem("trail-rider-best", String(meters)); }
+          }
+        }
+        setDistance(Math.floor(s.distance));
+      }
+
+      ctx.fillStyle = "#CF6B35";
+      for (const b of s.barriers) {
+        ctx.fillRect(b - 8, s.ground - 44, 16, 44);
+        ctx.fillStyle = "#F2EFE4";
+        ctx.fillRect(b - 6, s.ground - 38, 12, 7);
+        ctx.fillStyle = "#CF6B35";
+      }
+
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.strokeStyle = "#171717";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(-18, 10, 14, 0, Math.PI * 2);
+      ctx.arc(18, 10, 14, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-18, 10); ctx.lineTo(0, -5); ctx.lineTo(18, 10); ctx.lineTo(0, 10); ctx.lineTo(-18, 10);
+      ctx.stroke();
+      ctx.fillStyle = "#9FC65A";
+      ctx.beginPath();
+      ctx.arc(2, -20, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      frameRef.current = requestAnimationFrame(draw);
+    };
+    frameRef.current = requestAnimationFrame(draw);
+    return () => { cancelAnimationFrame(frameRef.current); window.removeEventListener("resize", resize); };
+  }, [running, best]);
+
+  const difficulty = Math.min(5, 1 + Math.floor(distance / 180));
+  return (
+    <motion.div className="arcade-window" initial={{ opacity: 0, scale: 0.96, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98, y: 8 }} transition={{ duration: 0.65, ease }}>
+      <div className="arcade-titlebar">
+        <div className="traffic-lights"><button className="red" aria-label="Close" onClick={onClose} /><button className="yellow" /><button className="green" /></div>
+        <b>Portfolio Arcade</b>
+      </div>
+      <div className="arcade-game">
+        <header className="arcade-header">
+          <div className="arcade-brand"><span>🚲</span><div><small>PORTFOLIO ARCADE / 01</small><h2>Trail Rider.</h2></div></div>
+          <div className="arcade-stats"><div><small>THIS RUN</small><b>{distance}m</b></div><div><small>PERSONAL BEST</small><b>{best}m</b></div><div><small>DIFFICULTY</small><b>{difficulty} / 5</b></div></div>
+        </header>
+        <div className="arcade-canvas-wrap" onPointerDown={jump}>
+          <canvas ref={canvasRef} aria-label="Trail Rider game" />
+          {!running && (
+            <div className="arcade-start">
+              {gameOver && <small>RUN COMPLETE</small>}
+              <h3>{gameOver ? "Try another run." : "PORTFOLIO ARCADE"}</h3>
+              <p>{gameOver ? "Ride the course. Clear the next barrier." : "Ride the course."}</p>
+              <span>{gameOver ? "Restart and beat your personal best." : "Pedal through the countryside and clear each road barrier."}</span>
+              <button onClick={(e) => { e.stopPropagation(); start(); }}>{gameOver ? "Ride again" : "Start riding"} <b>→</b></button>
+            </div>
+          )}
+        </div>
+        <footer className="arcade-footer"><span>Tap the button to clear a barrier</span><button onPointerDown={(e) => { e.stopPropagation(); jump(); }}>JUMP</button></footer>
+      </div>
+    </motion.div>
+  );
+}
+
 function Home({ go, mouseX }: { go: (v: View) => void; mouseX: MotionValue<number> }) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [playerError, setPlayerError] = useState<string | null>(null);
+
+  useEffect(() => () => audioRef.current?.pause(), []);
+
+  const togglePlayback = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    setPlayerError(null);
+    if (audio.paused) {
+      void audio.play().catch(() => {
+        setIsPlaying(false);
+        setPlayerError("Audio could not be played. Please try again.");
+      });
+    } else {
+      audio.pause();
+    }
+  };
+
+  const restartPlayback = () => {
+    const audio = audioRef.current;
+    if (audio) {
+      audio.currentTime = 0;
+      setPlayerError(null);
+    }
+  };
+
   return (
     <motion.div className="home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.65, ease }}>
       <div className="mobile-hero">
         <motion.div className="card photo" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.06, duration: 0.7, ease }}>
-          <img className="portrait" src="/me.jpg" alt="Manoj P M" />
+          <ParticleAvatar src="/me.jpg" alt="Manoj P M" />
           <div className="badge"><i className="dot" />Open for Internships • CSE '28</div>
         </motion.div>
         <div className="mobile-apps">
@@ -163,15 +368,47 @@ function Home({ go, mouseX }: { go: (v: View) => void; mouseX: MotionValue<numbe
       </motion.div>
       <motion.div className="card profile" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.26, duration: 0.7, ease }}>
         <small className="mono">PROFILE / 01</small><span className="pill-s">CSE '28</span><h2>Built around people.</h2>
-        <p>I'm <b>Manoj P M</b>, an AI and full-stack developer based in Mysuru, Karnataka. I build <em className="hl">explainable AI</em> systems, LLM pipelines and dependable web apps.</p>
-        <p>Studying CSE (AI) at MIT Mysore, with projects spanning handwritten script grading, institutional analytics and machine learning.</p>
+        <p className="bio-text">{me.summary}</p>
         <div className="stats"><div><b>3</b>Engineering projects</div><div><b>10</b>Verified certifications</div><div><b>2028</b>Graduating</div></div>
       </motion.div>
       <motion.div className="chatwrap" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.36, duration: 0.7, ease }}><Assistant /></motion.div>
-      <motion.div className="card now" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.46, duration: 0.7, ease }}>
-        <div className="disc"><span>M</span></div>
-        <div><small className="mono">NOW BUILDING</small><h3>Smart Evaluation System</h3><p>OCR + LLM grading for handwritten scripts</p>
-          <button className="lbtn" onClick={() => go("projects")}>See projects ↗</button></div>
+      <motion.div className={`card now${isPlaying ? " is-playing" : ""}`} initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.46, duration: 0.7, ease }}>
+        <audio
+          ref={audioRef}
+          src="/jd-intro.mp3"
+          loop
+          preload="metadata"
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          onError={() => { setIsPlaying(false); setPlayerError("Audio could not be loaded."); }}
+        />
+        <div className="vinyl-player" aria-label="JD Intro vinyl">
+          <div className="disc"><span>JD</span></div>
+          <div className={`tonearm${isPlaying ? " playing" : ""}`} aria-hidden="true">
+            <i className="tonearm-pivot" />
+            <i className="tonearm-stick" />
+            <i className="tonearm-head" />
+          </div>
+        </div>
+        <div className="player-info">
+          <small className="mono">NOW PLAYING</small>
+          <h3>JD Intro</h3>
+          <p>Background Score</p>
+          <div className="player-controls" aria-label="Audio controls">
+            <button type="button" aria-label="Previous: restart track" onClick={restartPlayback}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14l-11-7z" /></svg>
+            </button>
+            <button type="button" className="play-toggle" aria-label={isPlaying ? "Pause JD Intro" : "Play JD Intro"} onClick={togglePlayback}>
+              {isPlaying
+                ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+                : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>}
+            </button>
+            <button type="button" aria-label="Next: restart track" onClick={restartPlayback}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l11-7zM18 5h2v14h-2z" /></svg>
+            </button>
+          </div>
+          {playerError && <p className="player-error" role="alert">{playerError}</p>}
+        </div>
       </motion.div>
     </motion.div>
   );
@@ -225,17 +462,37 @@ function DockIcon({ mouseX, label, onClick, children, bg }: { mouseX: MotionValu
 export default function App() {
   const [entered, setEntered] = useState(false);
   const [view, setView] = useState<View>("home");
-  const [wp, setWp] = useState(0);
+  const [wp, setWp] = useState(() => Number(localStorage.getItem("portfolio-wallpaper") || 0));
   const [menu, setMenu] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [settings, setSettings] = useState(false);
-  const [custom, setCustom] = useState<string | null>(null);
+  const [arcade, setArcade] = useState(false);
+  const [dockObscured, setDockObscured] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">(() => (localStorage.getItem("portfolio-theme") === "light" ? "light" : "dark"));
+  const [custom, setCustom] = useState<string | null>(() => localStorage.getItem("portfolio-custom-wallpaper"));
   const mouseX = useMotionValue(Infinity);
   const enter = () => setEntered(true);
   const lock = () => { setEntered(false); setView("home"); setMenu(false); };
-  const upload = (f?: File) => { if (!f) return; const r = new FileReader(); r.onload = () => setCustom(String(r.result)); r.readAsDataURL(f); };
+  const upload = (f?: File) => {
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const value = String(r.result);
+      setCustom(value);
+      try { localStorage.setItem("portfolio-custom-wallpaper", value); } catch { /* Large local images are kept for this session. */ }
+    };
+    r.readAsDataURL(f);
+  };
   const go = (v: View) => { setView(v); setMenu(false); setMobileNavOpen(false); };
-  const nextWall = () => setWp((wp + 1) % walls.length);
+  const selectWallpaper = (index: number) => {
+    setCustom(null);
+    setWp(index);
+    try { localStorage.removeItem("portfolio-custom-wallpaper"); localStorage.setItem("portfolio-wallpaper", String(index)); } catch {}
+  };
+  const setAppearanceTheme = (value: "dark" | "light") => {
+    setTheme(value);
+    localStorage.setItem("portfolio-theme", value);
+  };
   const logout = () => { setMenu(false); setView("home"); };
   const open = (u: string) => window.open(u, "_blank", "noreferrer");
 
@@ -243,6 +500,33 @@ export default function App() {
     window.history.scrollRestoration = "manual";
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 768px)").matches) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.querySelector(".home")?.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.querySelector(".pscroll")?.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [entered, view]);
+
+  useEffect(() => {
+    if (!entered || view !== "home" || !window.matchMedia("(max-width: 768px)").matches) {
+      setDockObscured(false);
+      return;
+    }
+
+    const chat = document.querySelector(".chatwrap");
+    if (!chat) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setDockObscured(entry.isIntersecting);
+    }, { threshold: 0 });
+    observer.observe(chat);
+    return () => {
+      observer.disconnect();
+      setDockObscured(false);
+    };
+  }, [entered, view]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "Enter") setEntered(true); if (e.key === "Escape") { setView("home"); setMobileNavOpen(false); } if (e.ctrlKey && e.metaKey && e.key.toLowerCase() === "q") { setView("home"); setEntered(false); } };
@@ -253,7 +537,22 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="desk" style={{ background: custom ? `url(${custom}) center/cover` : walls[wp] }} onClick={() => menu && setMenu(false)}>
+    <div className={`desk theme-${theme}`} onClick={() => menu && setMenu(false)}>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={custom || wallpaperLibrary[wp]?.name || "wallpaper"}
+          className="wallpaper-layer"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.65, ease }}
+          style={{ background: custom
+            ? `linear-gradient(rgba(5,7,8,.12), rgba(5,7,8,.12)), url("${custom}") center/cover no-repeat`
+            : wallpaperLibrary[wp]?.image
+              ? `linear-gradient(rgba(5,7,8,.12), rgba(5,7,8,.12)), url("${wallpaperLibrary[wp].image}") center/cover no-repeat`
+              : wallpaperLibrary[wp]?.css || walls[0] }}
+        />
+      </AnimatePresence>
       <AnimatePresence>{!entered && <Splash onEnter={enter} />}</AnimatePresence>
 
       <nav className={`menubar ${mobileNavOpen ? "mobile-open" : ""}`}>
@@ -295,13 +594,32 @@ export default function App() {
       </AnimatePresence>
 
       <AnimatePresence>{settings && (
-        <motion.div className="settings" initial={{ opacity: 0, scale: 0.98, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.99 }} transition={{ duration: 0.5, ease }}>
-          <p className="mono">DESKTOP / APPEARANCE</p><h3>Choose Wallpaper</h3>
-          <div className="swatches">{walls.map((w, i) => <button key={i} aria-label={`Wallpaper ${i + 1}`} className={!custom && wp === i ? "on" : ""} style={{ background: w }} onClick={() => { setCustom(null); setWp(i); }} />)}</div>
-          <div className="row"><label className="ghost">Upload<input type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files?.[0])} /></label><button className="solid" onClick={() => setSettings(false)}>Done</button></div>
+        <motion.div className="appearance-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.65, ease }}>
+          <motion.div className="settings" initial={{ opacity: 0, scale: 0.96, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98, y: 8 }} transition={{ duration: 0.65, ease }}>
+            <p className="mono">DESKTOP / APPEARANCE</p>
+            <div className="appearance-heading"><h3>Choose Wallpaper</h3><span>{theme === "dark" ? "Dark appearance" : "Light appearance"}</span></div>
+            <div className="swatches">{wallpaperLibrary.map((wallpaper, i) => (
+              <button
+                key={wallpaper.name}
+                aria-label={wallpaper.name}
+                title={wallpaper.name}
+                className={!custom && wp === i ? "on" : ""}
+                style={{ background: wallpaper.image ? `url("${wallpaper.image}") center/cover no-repeat` : wallpaper.css }}
+                onClick={() => selectWallpaper(i)}
+              />
+            ))}</div>
+            {custom && <button className="custom-active" onClick={() => setCustom(null)}>Clear custom wallpaper</button>}
+            <div className="appearance-controls">
+              <label className="ghost upload-button">Upload<input type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files?.[0])} /></label>
+              <button className="ghost" onClick={() => setAppearanceTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Light theme" : "Dark theme"}</button>
+            </div>
+            <button className="solid appearance-done" onClick={() => setSettings(false)}>Done</button>
+          </motion.div>
         </motion.div>)}</AnimatePresence>
 
-      <motion.div className="bottom" initial={{ y: 140 }} animate={{ y: entered ? 0 : 140 }} transition={{ delay: 0.1, duration: 0.5, ease }}>
+      <AnimatePresence>{arcade && <div className="arcade-backdrop"><TrailRider onClose={() => setArcade(false)} /></div>}</AnimatePresence>
+
+      <motion.div className={`bottom${dockObscured ? " dock-obscured" : ""}`} initial={{ y: 140 }} animate={{ y: entered ? 0 : 140 }} transition={{ delay: 0.1, duration: 0.5, ease }}>
         <div className="side">{(["about", "projects", "skills"] as Page[]).map((p) => <Pill key={p} p={p} />)}</div>
         <div className="dock" onMouseMove={(e) => mouseX.set(e.clientX)} onMouseLeave={() => mouseX.set(Infinity)}>
           <DockIcon mouseX={mouseX} label="GitHub" bg="#14121c" onClick={() => open(me.github)}><svg viewBox="0 0 16 16" width="58%" fill="#a78bfa"><path d={GH} /></svg></DockIcon>
@@ -311,7 +629,8 @@ export default function App() {
           <DockIcon mouseX={mouseX} label="Resume" bg="#f4f4ef" onClick={() => go("resume")}><span style={{ color: "#111" }}>▤</span></DockIcon>
           <DockIcon mouseX={mouseX} label="About this Mac" bg="#f6f6f2" onClick={() => go("about")}>
             <svg viewBox="0 0 24 24" width="52%" height="52%"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff8aa1" /><stop offset="1" stopColor="#ff2d55" /></linearGradient></defs><path d={APPLE} fill="url(#ag)" /></svg></DockIcon>
-          <DockIcon mouseX={mouseX} label="Wallpaper" bg="linear-gradient(145deg,#1d2b64,#0d1033)" onClick={nextWall}><span>▣</span></DockIcon>
+          <DockIcon mouseX={mouseX} label="Wallpaper" bg="linear-gradient(145deg,#1d2b64,#0d1033)" onClick={() => setSettings(true)}><span>▣</span></DockIcon>
+          <DockIcon mouseX={mouseX} label="Trail Rider" bg="linear-gradient(145deg,#d8ff5e,#76a63a)" onClick={() => setArcade(true)}><span style={{ color: "#111", fontSize: 24 }}>🚲</span></DockIcon>
         </div>
         <div className="side">{(["experience", "resume", "contact"] as Page[]).map((p) => <Pill key={p} p={p} />)}</div>
       </motion.div>
