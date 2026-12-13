@@ -121,6 +121,18 @@ button:active:not(:disabled), a:active { opacity: .82; }
 .plist { display: grid; gap: 18px; } .proj { padding: 26px 28px; border-radius: 22px; border: 1px solid var(--line); background: rgba(255,255,255,.03); display: flex; flex-direction: column; gap: 8px; } .proj h3 { font-family: var(--disp); font-size: 26px; font-weight: 600; } .proj p { line-height: 1.6; color: #d4d6cc; font-size: 15px; } .proj .lime-t { color: var(--lime); font-size: 11px; }
 .certs { list-style: none; display: grid; gap: 10px; } .certs li { padding: 13px 18px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.03); font-size: 14px; }
 .skills { display: grid; gap: 26px; } .skills h3 { font-family: var(--disp); font-size: 22px; margin-bottom: 10px; font-weight: 500; } .tags { display: flex; flex-wrap: wrap; gap: 8px; } .tags span { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.03); font-size: 14px; transition: transform .45s var(--motion-ease), opacity .45s var(--motion-ease); } .tags span:hover { border-color: var(--lime); color: var(--lime); }
+.skills .skill-marquee { width: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); }
+.skills .skill-track { display: flex; width: max-content; will-change: transform; animation-duration: 32s; animation-timing-function: linear; animation-iteration-count: infinite; }
+.skills .skill-track.forward { animation-name: skills-forward; }
+.skills .skill-track.backward { animation-name: skills-backward; }
+.skills .skill-group { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; padding-right: 8px; }
+.skills .skill-group > span { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.03); font-size: 14px; white-space: nowrap; transition: transform .45s var(--motion-ease), opacity .45s var(--motion-ease); }
+.skills .skill-group > span:hover { border-color: var(--lime); color: var(--lime); }
+.skills .skill-icon { display: block; flex: 0 0 16px; width: 16px; height: 16px; }
+.skills .skill-marquee:hover .skill-track { animation-play-state: paused; }
+@keyframes skills-forward { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0%, 0, 0); } }
+@keyframes skills-backward { from { transform: translate3d(0%, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .skills .skill-track { animation: none; transform: none; } }
 .row { display: flex; gap: 12px; flex-wrap: wrap; } .solid, .ghost { display: inline-block; padding: 14px 26px; border-radius: 14px; font-weight: 700; text-decoration: none; border: 1px solid var(--lime); } .solid { background: var(--lime); color: #111; } .ghost { color: var(--lime); background: transparent; } .ghost:hover { background: rgba(216,255,94,.12); }
 .clist { display: grid; gap: 22px; } .clist > div { display: grid; gap: 4px; padding-bottom: 18px; border-bottom: 1px solid var(--line); } .clist a, .clist span { font-weight: 700; font-size: 18px; text-decoration: none; }
 .form { background: rgba(14,14,14,.9); display: grid; gap: 16px; } .form h3 { font-size: 22px; } .form label { display: grid; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #cfd1c8; } .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }

@@ -461,6 +461,22 @@ function Home({ go, mouseX }: { go: (v: View) => void; mouseX: MotionValue<numbe
   );
 }
 
+const skillGlyphs: Record<string, string> = {
+  Python: "Py", TypeScript: "TS", JavaScript: "JS", "C++": "C++", C: "C", Java: "Ja", SQL: "DB",
+  LLMs: "AI", "Explainable AI": "XAI", NLP: "NLP", "Computer Vision": "CV", OCR: "OCR",
+  PyTorch: "PT", TensorFlow: "TF", "Scikit-Learn": "SK", OpenCV: "CV", "Gemini API": "G",
+  React: "R", "Next.js": "N", Vite: "V", "Tailwind CSS": "TW", HTML5: "5", CSS3: "3",
+  FastAPI: "FA", "Node.js": "N", "Express.js": "Ex", "REST APIs": "API", "MongoDB Atlas": "M",
+  MySQL: "SQL", SQLite: "DB", Docker: "D", Git: "Git", GitHub: "GH", Linux: "L",
+  Postman: "P", Figma: "F", "VS Code": "VS",
+};
+
+function SkillIcon({ name }: { name: string }) {
+  const glyph = skillGlyphs[name] || name.slice(0, 2);
+  const fontSize = glyph.length > 2 ? 5.5 : glyph.length === 2 ? 7.5 : 10;
+  return <svg className="skill-icon" viewBox="0 0 16 16" aria-hidden="true"><text x="8" y="11.5" textAnchor="middle" fontFamily="Arial, sans-serif" fontSize={fontSize} fontWeight="700" fill="currentColor">{glyph}</text></svg>;
+}
+
 function PageBody({ page }: { page: Page }) {
   const m = meta[page];
   const [f, setF] = useState({ name: "", email: "", subject: "", msg: "" });
@@ -479,7 +495,7 @@ function PageBody({ page }: { page: Page }) {
         </motion.article>))}</div>}
       {page === "experience" && <div className="two"><article className="proj"><h3>{education.school}</h3><p className="mono lime-t">{education.years}</p><p>{education.degree}</p><p className="muted">{education.coursework}</p></article>
         <ul className="certs">{certs.map((c) => <li key={c}>{c}</li>)}</ul></div>}
-      {page === "skills" && <div className="skills">{Object.entries(skills).map(([k, v]) => <div key={k}><h3>{k}</h3><div className="tags">{v.map((s) => <span key={s}>{s}</span>)}</div></div>)}</div>}
+      {page === "skills" && <div className="skills">{Object.entries(skills).map(([k, v], row) => <div key={k}><h3>{k}</h3><div className="skill-marquee"><div className={`skill-track ${row % 2 === 0 ? "forward" : "backward"}`}>{[0, 1].map((copy) => <div className="skill-group" key={copy} aria-hidden={copy === 1 ? true : undefined}>{v.map((s) => <span key={s}><SkillIcon name={s} />{s}</span>)}</div>)}</div></div></div>)}</div>}
       {page === "resume" && <div className="row"><a className="solid" href="/Manoj_PM_Resume.pdf" target="_blank" rel="noreferrer">Open resume ↗</a><a className="ghost" href="/Manoj_PM_Resume.pdf" download>Download PDF</a></div>}
       {page === "contact" && <div className="two">
         <div className="clist"><div><small className="mono">EMAIL</small><a href={`mailto:${me.email}`}>{me.email}</a></div><div><small className="mono">BASED IN</small><span>{me.city}</span></div>
