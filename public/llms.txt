@@ -1,0 +1,20 @@
+# Manoj P M
+
+Manoj P M is a Computer Science and Engineering (Artificial Intelligence) undergraduate at Maharaja Institute of Technology (MIT), Mysore, based in Mysuru, Karnataka, India. He builds practical AI, machine-learning, full-stack, and hardware projects.
+
+## Selected projects
+
+- **AI-Powered Smart Evaluation System** — Handwritten answer-script OCR and USN extraction, dynamic question chunking, rubric-based LLM grading, faculty review, and automated student feedback.
+- **MIT Mysore CSE AI Department Portal** — Department portal for lab showcases, study resources, faculty highlights, and an interactive department chronicle.
+- **Arduino Crop-Protection Canopy** — Rain-sensor and servo-based canopy that protects harvested paddy from sudden rain; placed second among 80 teams at an EC department hackathon.
+- **Loan Approval & Credit Risk Prediction** — Python machine-learning application for predicting loan eligibility and assessing credit risk.
+
+## Core technology
+
+Python, TypeScript, JavaScript, C++, Java, SQL, React, Next.js, Vite, FastAPI, Node.js, Express, machine learning, LLMs, explainable AI, NLP, computer vision, OCR, PyTorch, TensorFlow, Scikit-learn, OpenCV, MongoDB, MySQL, SQLite, Docker, and Git.
+
+## Official links
+
+- Portfolio: https://manojpm.in
+- GitHub: https://github.com/manojpm-ai
+- LinkedIn: https://www.linkedin.com/in/pmmanoj55x
